@@ -72,14 +72,119 @@ The dev site is built from files in this repository rather than assembled module
 
 `files/drupal/composer.json` is production's, plus `yudl_customizations`. It also installs our forks of `group_solr`, `openseadragon`, and `yudl_groups` from our GitHub repositories. The theme, `york_drupal_theme`, comes from Packagist, so the playbook no longer git-clones Drupal code.
 
-Update dependencies with `./dev.sh composer`. It runs Composer in the VM against a copy of `files/drupal/` and copies the updated `composer.json` and `composer.lock` back, without touching the VM's site. For example:
+### Updating Composer dependencies
+
+There are two places to run Composer depending on the intended task:
+
+* **In the VM, to try an update.** `./dev.sh ssh`, then `cd /var/www/html/drupal` and run Composer there. This changes the dev site, so you can smoke test it, but it doesn't change this repository. Whatever you do there is gone on the next rebuild.
+* **With `./dev.sh composer`, to record an update for future builds.** It runs Composer in the VM against a copy of `files/drupal/` and copies the updated `composer.json` and `composer.lock` back into this repository. It doesn't touch the dev site. These two files are what every new dev build and production install from, so commit them on a branch and merge them like any other change.
+
+Usually you do both: try the update in the VM, then run the same command with `./dev.sh composer` to record it.
+
+#### Workflow
+
+1. Start a branch from an up-to-date `main`, with a clean working tree:
+
+   ```bash
+   git switch main
+   git pull
+   git switch -c redmine-1234-update-metatag
+   ```
+
+2. Try the update in the VM. Unmount the theme and `yudl_customizations` first (`./dev.sh mounts` lists them), since Composer can replace a mounted directory.
+
+   ```bash
+   ./dev.sh ssh
+   cd /var/www/html/drupal
+   composer show drupal/metatag            # note the current version, in case you need to roll back
+   composer update drupal/metatag
+   vendor/bin/drush updatedb -y
+   vendor/bin/drush cr
+   vendor/bin/drush watchdog:show --count=20
+   exit
+   ```
+
+   Browse the site and check the `watchdog:show` output for errors in the Severity column. Warnings are expected.
+
+   Other forms of the command:
+
+   ```bash
+   # Add -W if Composer says the update needs newer versions of locked dependencies.
+   # It lets Composer update those too (for example, Symfony packages).
+   composer update drupal/metatag -W
+
+   # A new module, or a new major version (this also changes composer.json):
+   composer require drupal/some_module:^1.0
+
+   # Drupal core, within the current major version (composer.json requires ^11.4):
+   composer update 'drupal/core-*' -W
+   ```
+
+   If it doesn't work out, rebuild (`./dev.sh destroy && ./dev.sh up`) or restore a snapshot to get back to the committed versions. Nothing in the repository has changed yet.
+
+3. Record the update in the repository by running the same command through `./dev.sh composer`, from this directory, with `--no-install`:
+
+   ```bash
+   ./dev.sh composer update --no-install drupal/metatag
+   ```
+
+   `--no-install` makes Composer only resolve versions and write the lock.
+
+4. Check what changed:
+
+   ```bash
+   git diff --stat
+   git diff files/drupal/composer.lock | grep '"version"'
+   ```
+
+   It's normal for only `composer.lock` to change. `update` changes `composer.json` only when a constraint changes, and `require` always does. The versions should match what you tested in step 2. If a newer release came out in between, they can differ. To test exactly what's in the lock, rebuild the VM (`./dev.sh destroy && ./dev.sh up`).
+
+5. Commit `composer.json` and `composer.lock` together, push, and open a pull request:
+
+   ```bash
+   git add files/drupal/composer.json files/drupal/composer.lock
+   git commit -m "Update drupal/metatag 2.2.0 => 2.2.4"
+   git push -u origin redmine-1234-update-metatag
+   ```
+
+#### Pulling while you have composer changes
+
+Commit your Composer changes on your branch, rather than stashing them. Then bring in `main`:
 
 ```bash
-./dev.sh composer update --no-install drupal/core-recommended -W
-./dev.sh composer require --no-install drupal/some_module:^1.0
+git fetch origin
+git merge origin/main      # or: git rebase origin/main
 ```
 
-The lock is only copied into a new build, so rebuild (`./dev.sh destroy && ./dev.sh up`) to test a lock change.
+If `composer.lock` conflicts, don't edit it by hand. Its `content-hash` must match `composer.json`, and a hand-merged lock is easy to break. Instead:
+
+1. Resolve `composer.json` by hand if it conflicts, keeping both sides' changes.
+2. Take the lock from `main`:
+
+   ```bash
+   git checkout origin/main -- files/drupal/composer.lock
+   ```
+
+3. Re-run the same `./dev.sh composer update --no-install …` (or `require`) command you used on your branch. It applies your update on top of `main`'s lock.
+4. Run `./dev.sh composer validate` to check the files. Then `git add` both files and finish the merge (`git commit`) or the rebase (`git rebase --continue`).
+
+If you have uncommitted Composer changes you don't want, discard them before pulling:
+
+```bash
+git restore files/drupal/composer.json files/drupal/composer.lock
+```
+
+#### Rolling back
+
+If the update hasn't been merged, discard it with `git restore` (uncommitted) or by deleting the branch.
+
+If it has been merged, revert its commit (`git revert <commit>`) in a new branch and pull request. To pin one package to its previous version instead, use the version from `composer show` (step 2):
+
+```bash
+./dev.sh composer require --no-install drupal/metatag:2.2.0
+```
+
+`drush updatedb` can't be undone. Rolling back the code doesn't roll back the database. Restore a database backup for that. On dev, rebuild the VM or restore a snapshot (`./dev.sh snapshot <name>` before updating, `./dev.sh restore <name>` after).
 
 ### Developing the theme and yudl_customizations
 
