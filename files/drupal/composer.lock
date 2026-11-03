@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ceae4bb3a36e7a5612106cb993c48cc3",
+    "content-hash": "ce07218d3c0bc243dbd537c3ca9ea3b2",
     "packages": [
         {
             "name": "asm89/stack-cors",
@@ -1064,13 +1064,13 @@
             "version": "dev-main",
             "source": {
                 "type": "git",
-                "url": "https://github.com/yorkulibraries/group_solr.git",
-                "reference": "6b37a359f5ac889ffdb2f6f568da0b181787e84a"
+                "url": "https://github.com/digitalutsc/group_solr.git",
+                "reference": "8fd42c57a3fab2e3b21a4cc29154126b02b05bdd"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/yorkulibraries/group_solr/zipball/6b37a359f5ac889ffdb2f6f568da0b181787e84a",
-                "reference": "6b37a359f5ac889ffdb2f6f568da0b181787e84a",
+                "url": "https://api.github.com/repos/digitalutsc/group_solr/zipball/8fd42c57a3fab2e3b21a4cc29154126b02b05bdd",
+                "reference": "8fd42c57a3fab2e3b21a4cc29154126b02b05bdd",
                 "shasum": ""
             },
             "require": {
@@ -1080,18 +1080,7 @@
             },
             "default-branch": true,
             "type": "drupal-module",
-            "scripts": {
-                "post-install-cmd": [
-                    "./vendor/bin/phpcs --config-set installed_paths ~/.composer/vendor/drupal/coder/coder_sniffer"
-                ],
-                "post-update-cmd": [
-                    "./vendor/bin/phpcs --config-set installed_paths ~/.composer/vendor/drupal/coder/coder_sniffer"
-                ],
-                "check": [
-                    "./vendor/bin/phpcs --standard=Drupal --ignore=*.md,vendor --extensions=php,module,inc,install,test,profile,theme,css,info .",
-                    "./vendor/bin/phpcpd --names='*.module,*.inc,*.test,*.php' --exclude=vendor ."
-                ]
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "GPL-2.0-or-later"
             ],
@@ -1113,7 +1102,7 @@
                 "issues": "https://github.com/digitalutsc/group_solr/issues",
                 "source": "https://github.com/digitalutsc/group_solr"
             },
-            "time": "2026-08-14T19:56:25+00:00"
+            "time": "2026-04-14T21:26:00+00:00"
         },
         {
             "name": "digitalutsc/islandora_group",

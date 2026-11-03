@@ -56,7 +56,7 @@
 ###
 # Install this here since we run into a composer wanting stable over dev issue.
 # Skipped when the codebase comes from files/drupal/composer.lock, which
-# already provides islandora_group and group_solr (the yorkulibraries fork).
+# already provides islandora_group and group_solr..
 - name: Get Islandora Group
   git:
     repo: https://github.com/digitalutsc/islandora_group.git
@@ -70,7 +70,7 @@
 
 - name: Get Group Solr
   git:
-    repo: https://github.com/yorkulibraries/group_solr.git
+    repo: https://github.com/digitalutsc/group_solr.git
     dest: "{{ drupal_core_path }}/modules/contrib/group_solr"
     version: main
   when: not (drupal_build_composer | default(false))
@@ -109,7 +109,8 @@
 
 - name: Set current optional config hash fact
   set_fact:
-    yudl_optional_config_hash_previous: "{{ (yudl_optional_config_hash_current.content | b64decode | trim) if yudl_optional_config_hash_marker.stat.exists else '' }}"
+    yudl_optional_config_hash_previous: "{{ (yudl_optional_config_hash_current.content | b64decode | trim) if yudl_optional_config_hash_marker.stat.exists else ''
+      }}"
 
 # Not needed when the site is installed from files/drupal/config/sync.
 - name: Import YUDL features moved to optional

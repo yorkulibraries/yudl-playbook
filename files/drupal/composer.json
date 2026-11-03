@@ -19,10 +19,6 @@
         },
         {
             "type": "vcs",
-            "url": "https://github.com/yorkulibraries/group_solr"
-        },
-        {
-            "type": "vcs",
             "url": "https://github.com/yorkulibraries/yudl_groups"
         }
     ],
