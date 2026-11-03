@@ -15079,12 +15079,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/yorkulibraries/yudl_drupal_theme.git",
-                "reference": "9fcc6952e78bc49fd49a88986165255b4acaeab4"
+                "reference": "b02154feae96bd5c89b78c1bdac2f8a7e27ccd79"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/yorkulibraries/yudl_drupal_theme/zipball/9fcc6952e78bc49fd49a88986165255b4acaeab4",
-                "reference": "9fcc6952e78bc49fd49a88986165255b4acaeab4",
+                "url": "https://api.github.com/repos/yorkulibraries/yudl_drupal_theme/zipball/b02154feae96bd5c89b78c1bdac2f8a7e27ccd79",
+                "reference": "b02154feae96bd5c89b78c1bdac2f8a7e27ccd79",
                 "shasum": ""
             },
             "require": {
@@ -15102,7 +15102,7 @@
                 "issues": "https://github.com/yorkulibraries/yudl_drupal_theme/issues",
                 "source": "https://github.com/yorkulibraries/yudl_drupal_theme/tree/main"
             },
-            "time": "2026-10-04T02:19:58+00:00"
+            "time": "2026-11-03T15:26:01+00:00"
         },
         {
             "name": "yorkulibraries/yudl_customizations",
@@ -15110,12 +15110,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/yorkulibraries/yudl_customizations.git",
-                "reference": "cec6bfb20424d1913588cb4f927ff78c973758c3"
+                "reference": "e0b442d464133582f2a96a49b778a50f4d8b8fbf"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/yorkulibraries/yudl_customizations/zipball/cec6bfb20424d1913588cb4f927ff78c973758c3",
-                "reference": "cec6bfb20424d1913588cb4f927ff78c973758c3",
+                "url": "https://api.github.com/repos/yorkulibraries/yudl_customizations/zipball/e0b442d464133582f2a96a49b778a50f4d8b8fbf",
+                "reference": "e0b442d464133582f2a96a49b778a50f4d8b8fbf",
                 "shasum": ""
             },
             "default-branch": true,
@@ -15141,7 +15141,7 @@
                 "issues": "https://github.com/yorkulibraries/yudl_customizations/issues",
                 "source": "https://github.com/yorkulibraries/yudl_customizations/tree/1.x"
             },
-            "time": "2026-10-23T00:56:01+00:00"
+            "time": "2026-11-03T15:18:43+00:00"
         },
         {
             "name": "yorkulibraries/yudl_default_content",
