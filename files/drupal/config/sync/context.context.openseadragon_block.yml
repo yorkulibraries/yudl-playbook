@@ -26,23 +26,7 @@ reactions:
   blocks:
     id: blocks
     uuid: 50b9b25e-0836-4531-8a78-9698d71d81de
-    blocks:
-      d19bb20b-6aa3-477a-b717-a282ac57918c:
-        uuid: d19bb20b-6aa3-477a-b717-a282ac57918c
-        id: openseadragon_block
-        label: 'Openseadragon block'
-        provider: openseadragon
-        label_display: '0'
-        region: content
-        weight: '-2'
-        custom_id: openseadragon_block
-        theme: york_drupal_theme
-        css_class: ''
-        unique: 0
-        context_id: openseadragon_block
-        context_mapping: {  }
-        iiif_manifest_url: '/node/[node:nid]/book-manifest'
-        third_party_settings: {  }
+    blocks: {  }
     include_default_blocks: 1
     saved: false
 weight: -1

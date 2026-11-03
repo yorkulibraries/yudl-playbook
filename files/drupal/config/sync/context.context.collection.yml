@@ -7,7 +7,6 @@ dependencies:
   module:
     - islandora
     - views
-    - yudl_blocks
   enforced:
     module: {  }
 _core:
@@ -46,21 +45,6 @@ reactions:
         context_mapping: {  }
         views_label: ''
         items_per_page: none
-        third_party_settings: {  }
-      b0221fbc-ff0e-4720-9340-152cd71abde4:
-        uuid: b0221fbc-ff0e-4720-9340-152cd71abde4
-        id: yudl_collection_info_block
-        label: 'About this collection'
-        provider: yudl_blocks
-        label_display: visible
-        region: content
-        weight: '-1'
-        custom_id: yudl_collection_info_block
-        theme: york_drupal_theme
-        css_class: ''
-        unique: 0
-        context_id: collection
-        context_mapping: {  }
         third_party_settings: {  }
     include_default_blocks: 1
     saved: false
