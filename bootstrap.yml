@@ -40,7 +40,7 @@
         islandora_extra_ubuntu_packages: "{{ islandora_extra_ubuntu_packages | difference(['libtiffxx5']) + ['libtiffxx6'] }}"
       when:
         - ansible_distribution == "Ubuntu"
-        - ansible_distribution_release == "noble"
+        - ansible_distribution_release != "jammy"
 
     # We need to make sure aptitude is installed for the apt
     # commands in ansible.
@@ -80,7 +80,7 @@
     # build from source. The archive is `make install DESTDIR=...` of the source build.
     - name: Decide how to install ImageMagick
       set_fact:
-        imagemagick_use_prebuilt: "{{ (imagemagick_prebuilt_url | default('')) != '' and ansible_architecture == 'x86_64' }}"
+        imagemagick_use_prebuilt: "{{ (imagemagick_prebuilt_url | default('')) != '' and ansible_architecture == 'x86_64' and ansible_distribution_release == 'jammy' }}"
 
     - name: Install pre-built ImageMagick
       unarchive:
@@ -140,3 +140,56 @@
         state: started
         enabled: true
       when: env == "dev" or 'gamma' in inventory_hostname or ansible_virtualization_type == 'virtualbox'
+
+    - name: Add jammy repository for tomcat9
+      ansible.builtin.copy:
+        dest: /etc/apt/sources.list.d/jammy-tomcat9.list
+        content: |
+          deb http://archive.ubuntu.com/ubuntu jammy universe
+          deb http://security.ubuntu.com/ubuntu jammy-security universe
+        owner: root
+        group: root
+        mode: "0644"
+      register: jammy_repo
+      when:
+        - ansible_distribution == "Ubuntu"
+        - ansible_distribution_release != "jammy"
+
+    - name: Pin jammy repository for tomcat9
+      ansible.builtin.copy:
+        dest: /etc/apt/preferences.d/jammy-tomcat9
+        content: |
+          Package: *
+          Pin: release n=jammy
+          Pin-Priority: -1
+
+          Package: tomcat9 tomcat9-common tomcat9-admin libtomcat9-java
+          Pin: release n=jammy
+          Pin-Priority: 999
+        owner: root
+        group: root
+        mode: "0644"
+      when:
+        - ansible_distribution == "Ubuntu"
+        - ansible_distribution_release != "jammy"
+
+    - name: Create 4G swapfile
+      shell: >
+        fallocate -l 4G /swapfile && mkswap /swapfile
+      when: env == "dev" and ansible_memtotal_mb < 6144
+
+    - name: Enable swapfile
+      ansible.builtin.command:
+        cmd: swapon /swapfile
+      when: env == "dev" and ansible_memtotal_mb < 6144
+
+    - name: Add swapfile to /etc/fstab
+      ansible.builtin.mount:
+        name: none
+        src: /swapfile
+        fstype: swap
+        opts: sw
+        passno: "0"
+        dump: "0"
+        state: present
+      when: env == "dev" and ansible_memtotal_mb < 6144

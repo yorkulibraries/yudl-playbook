@@ -252,7 +252,6 @@ cmd_up() {
     --disk "$DISK" \
     --cloud-init "$CLOUD_INIT" \
     --timeout 900
-  multipass exec "$VM_NAME" -- cloud-init status --wait >/dev/null
 
   [ "$MOUNT_REPO" = "true" ] && mount_repo
   wait_for_ssh

@@ -140,8 +140,20 @@
         path: "/opt/islandora_workbench/dist"
       register: islandora_workbench_dependencies
 
+    - name: Install uv Python venv manager
+      shell: curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR="/usr/local/bin" sh
+      args:
+        creates: /usr/local/bin/uv
+
+    - name: Create Python 3.10.12 virtualenv for Islandora Workbench
+      command: /usr/local/bin/uv venv --python 3.10.12 /opt/islandora_workbench/.venv
+      args:
+        creates: /opt/islandora_workbench/.venv/bin/python
+
     - name: Install Islandora Workbench dependencies
-      shell: "cd /opt/islandora_workbench; python3 setup.py install"
+      command: /usr/local/bin/uv pip install --python /opt/islandora_workbench/.venv/bin/python .
+      args:
+        chdir: /opt/islandora_workbench
       when: not islandora_workbench_dependencies.stat.exists
 
     - name: Create workbench env
@@ -703,9 +715,9 @@
 
     - name: Add YUDL collections via islandora workbench
       shell: >
-        /opt/workbench/bin/workbench_resolve_pids.py --drush {{ drush_path }} --drupal-root {{ drupal_core_path }}
+        /opt/islandora_workbench/.venv/bin/python /opt/workbench/bin/workbench_resolve_pids.py --drush {{ drush_path }} --drupal-root {{ drupal_core_path }}
         /opt/workbench/csv/yudl-collections-{{ item }}.csv /opt/workbench/csv/yudl-collections-{{ item }}.resolved.csv
-        && /opt/islandora_workbench/workbench --config /opt/workbench/configs/yudl-collections-{{ item }}.yml
+        && /opt/islandora_workbench/.venv/bin/python /opt/islandora_workbench/workbench --config /opt/workbench/configs/yudl-collections-{{ item }}.yml
       with_items: ["00", "01", "02", "03", "04", "06", "07", "08", "09"]
       when: not yudl_collections_import_complete.stat.exists
 
@@ -780,9 +792,9 @@
 
     - name: Add sample objects via islandora workbench
       shell: >
-        /opt/workbench/bin/workbench_resolve_pids.py --drush {{ drush_path }} --drupal-root {{ drupal_core_path }}
+        /opt/islandora_workbench/.venv/bin/python /opt/workbench/bin/workbench_resolve_pids.py --drush {{ drush_path }} --drupal-root {{ drupal_core_path }}
         /opt/workbench/csv/{{ item }}.csv /opt/workbench/csv/{{ item }}.resolved.csv
-        && /opt/islandora_workbench/workbench --config /opt/workbench/configs/{{ item }}.yml
+        && /opt/islandora_workbench/.venv/bin/python /opt/islandora_workbench/workbench --config /opt/workbench/configs/{{ item }}.yml
       with_items: ["paged", "single", "collection-image", "contact_categories"]
       when: env != "production" and not sample_objects_import_complete.stat.exists
 

@@ -5,7 +5,7 @@
   version: 4.0.0
 
 - src: geerlingguy.php-versions
-  version: 6.2.0
+  version: 7.2.0
 
 - src: geerlingguy.php
   version: 6.0.0
@@ -17,13 +17,13 @@
   version: 3.0.1
 
 - src: geerlingguy.mysql
-  version: 4.3.4
+  version: 6.5.0
 
 - src: geerlingguy.solr
   version: 5.5.2
 
 - src: geerlingguy.java
-  version: 2.5.0
+  version: 2.6.1
 
 - src: geerlingguy.drupal
   version: 4.3.0
