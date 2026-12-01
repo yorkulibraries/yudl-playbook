@@ -175,12 +175,7 @@
 
     - name: Create 4G swapfile
       shell: >
-        fallocate -l 4G /swapfile && mkswap /swapfile
-      when: env == "dev" and ansible_memtotal_mb < 6144
-
-    - name: Enable swapfile
-      ansible.builtin.command:
-        cmd: swapon /swapfile
+        swapoff /swapfile ; fallocate -l 4G /swapfile ; mkswap /swapfile ; swapon /swapfile
       when: env == "dev" and ansible_memtotal_mb < 6144
 
     - name: Add swapfile to /etc/fstab
