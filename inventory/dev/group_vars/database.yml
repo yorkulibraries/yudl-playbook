@@ -1,5 +1,4 @@
 ansible_python_interpreter: /usr/bin/python3
 mysql_root_username: root
 mysql_root_password: "{{ islandora_db_root_password  }}"
-mysql_config_include_files:
-  - src: "templates/mysql_native_password.cnf"
+mysql_config_include_files: "{{ [ {'src': 'templates/mysql_native_password.cnf'} ] if ansible_distribution_release != 'jammy' else [] }}"
