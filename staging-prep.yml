@@ -27,7 +27,7 @@
       ansible.builtin.iptables:
         chain: INPUT
         protocol: tcp
-        source: "10.0.0.0/8"
+        source: "10.80.0.0/16"
         ctstate: NEW,ESTABLISHED
         jump: ACCEPT
 
