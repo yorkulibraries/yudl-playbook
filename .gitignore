@@ -8,3 +8,4 @@ roles/external
 .ansible
 .multipass/
 __pycache__/
+.staging

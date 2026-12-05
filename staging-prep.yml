@@ -1,0 +1,55 @@
+---
+- name: Prepare the staging VM
+  hosts: all
+  become: true
+
+  tasks:
+    - name: install additional packages
+      apt:
+        pkg:
+          - qemu-guest-agent
+          - net-tools
+          - netfilter-persistent
+
+    - name: Allow loopback traffic
+      ansible.builtin.iptables:
+        chain: INPUT
+        in_interface: lo
+        jump: ACCEPT
+
+    - name: Allow established and related connections
+      ansible.builtin.iptables:
+        chain: INPUT
+        ctstate: ESTABLISHED,RELATED
+        jump: ACCEPT
+
+    - name: Allow from 10.0.0.0/8
+      ansible.builtin.iptables:
+        chain: INPUT
+        protocol: tcp
+        source: "10.0.0.0/8"
+        ctstate: NEW,ESTABLISHED
+        jump: ACCEPT
+
+    - name: Allow from 130.63.180.175/32
+      ansible.builtin.iptables:
+        chain: INPUT
+        protocol: tcp
+        source: "130.63.180.175/32"
+        ctstate: NEW,ESTABLISHED
+        jump: ACCEPT
+
+    - name: Set default INPUT policy to DROP
+      ansible.builtin.iptables:
+        chain: INPUT
+        policy: DROP
+
+    - name: Dist upgrade
+      ansible.builtin.apt:
+        upgrade: dist
+        dpkg_options: "force-confdef,force-confold"
+
+  post_tasks:
+    - name: Remove unused dependencies
+      ansible.builtin.apt:
+        autoremove: true
