@@ -31,11 +31,11 @@
         ctstate: NEW,ESTABLISHED
         jump: ACCEPT
 
-    - name: Allow from 130.63.180.175/32
+    - name: Allow from 130.63.180.0/24
       ansible.builtin.iptables:
         chain: INPUT
         protocol: tcp
-        source: "130.63.180.175/32"
+        source: "130.63.180.0/24"
         ctstate: NEW,ESTABLISHED
         jump: ACCEPT
 
