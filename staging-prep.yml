@@ -3,6 +3,13 @@
   hosts: all
   become: true
 
+  vars:
+    github_users:
+      - amtuannguyen
+      - ruebot
+      - asadaqain
+      - dndeli
+
   tasks:
     - name: install additional packages
       apt:
@@ -23,7 +30,7 @@
         ctstate: ESTABLISHED,RELATED
         jump: ACCEPT
 
-    - name: Allow from 10.0.0.0/8
+    - name: Allow from 10.80.0.0/16
       ansible.builtin.iptables:
         chain: INPUT
         protocol: tcp
@@ -48,6 +55,24 @@
       ansible.builtin.apt:
         upgrade: dist
         dpkg_options: "force-confdef,force-confold"
+
+    - name: Fetch GitHub SSH keys once on control node
+      ansible.builtin.uri:
+        url: "https://github.com/{{ item }}.keys"
+        return_content: true
+        status_code: [200]
+      loop: "{{ github_users }}"
+      register: gh_key_responses
+      run_once: true
+      delegate_to: localhost
+      become: false
+
+    - name: Add fetched GitHub keys to current Ansible user's authorized_keys
+      ansible.posix.authorized_key:
+        user: "{{ ansible_user | default(ansible_env.USER) }}"
+        state: present
+        key: "{{ gh_key_responses.results | map(attribute='content') | select('defined') | join('\n') }}"
+        exclusive: false
 
   post_tasks:
     - name: Remove unused dependencies
