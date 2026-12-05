@@ -176,7 +176,11 @@
     - name: Create 4G swapfile
       shell: >
         swapoff /swapfile ; fallocate -l 4G /swapfile ; mkswap /swapfile ; swapon /swapfile
-      when: env == "dev" and ansible_memtotal_mb < 6144
+      when:
+        - env == "dev"
+        - mem_mb is defined
+        - (mem_mb | int) > 0
+        - (mem_mb | int) < 6144
 
     - name: Add swapfile to /etc/fstab
       ansible.builtin.mount:
