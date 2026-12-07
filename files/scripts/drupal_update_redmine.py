@@ -237,7 +237,11 @@ def build_subject(prefix, site_label):
 
 def build_module_subject(item):
     title = item.get("title") or item["name"]
+    # The target version is part of the subject so an open (or resolved but not
+    # closed) issue for an earlier release doesn't suppress a newer update.
     subject = f"Update {title}"
+    if item.get("recommended"):
+        subject += f" to {item['recommended']}"
     if item["security_update"]:
         subject += " (security update)"
     return subject
