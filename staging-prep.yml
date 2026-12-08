@@ -1,0 +1,157 @@
+---
+- name: Prepare the staging VM
+  hosts: all
+  become: true
+
+  vars:
+    certbot_domain: "{{ hostvars[groups['webserver'][0]].ansible_host }}"
+    github_users:
+      - amtuannguyen
+      - ruebot
+      - asadaqain
+      - dndeli
+
+  tasks:
+    - name: install additional packages
+      apt:
+        pkg:
+          - qemu-guest-agent
+          - net-tools
+          - netfilter-persistent
+          - python3-certbot-apache
+
+    - name: Enable required Apache modules
+      community.general.apache2_module:
+        name: "{{ item }}"
+        state: present
+      loop:
+        - ssl
+        - headers
+        - proxy
+        - proxy_http
+      notify: Reload Apache
+
+    - name: Check if SSL certificate already exists
+      ansible.builtin.stat:
+        path: "/etc/letsencrypt/live/{{ certbot_domain }}/fullchain.pem"
+      register: cert_file
+
+    - name: Open port 80, obtain certificate, and close port 80
+      when: not cert_file.stat.exists
+      block:
+        - name: Open TCP port 80 via iptables
+          ansible.builtin.iptables:
+            chain: INPUT
+            protocol: tcp
+            destination_port: "80"
+            jump: ACCEPT
+            state: present
+
+        - name: Run Certbot for Apache
+          ansible.builtin.command:
+            cmd: "certbot --apache -d {{ certbot_domain }} --non-interactive --agree-tos -m lcshelp@yorku.ca"
+            creates: "/etc/letsencrypt/live/{{ certbot_domain }}/fullchain.pem"
+
+      always:
+        - name: Close TCP port 80 via iptables
+          ansible.builtin.iptables:
+            chain: INPUT
+            protocol: tcp
+            destination_port: "80"
+            jump: ACCEPT
+            state: absent
+
+    - name: Insert Cantaloupe IIIF proxy and header block into {{ certbot_domain }}-le-ssl.conf
+      ansible.builtin.blockinfile:
+        path: /etc/apache2/sites-available/{{ certbot_domain }}-le-ssl.conf
+        marker: "# {mark} ANSIBLE MANAGED BLOCK - CANTALOUPE IIIF"
+        insertbefore: "^\\s*</VirtualHost>"
+        block: |
+          RequestHeader set X-Forwarded-Proto HTTPS
+          RequestHeader set X-Forwarded-Port 443
+          RequestHeader set X-Forwarded-Path /
+
+          ProxyRequests Off
+
+          <Proxy *>
+            Order deny,allow
+            Allow from all
+          </Proxy>
+
+          AllowEncodedSlashes NoDecode
+          ProxyPreserveHost On
+
+          ProxyPass /cantaloupe/iiif/2 http://{{ certbot_domain }}:8080/cantaloupe/iiif/2 nocanon
+          ProxyPassReverse /cantaloupe/iiif/2 http://{{ certbot_domain }}:8080/cantaloupe/iiif/2
+          ProxyPass /iiif/2 http://{{ certbot_domain }}:8080/cantaloupe/iiif/2 nocanon
+          ProxyPassReverse /iiif/2 http://{{ certbot_domain }}:8080/cantaloupe/iiif/2
+          ProxyPassReverseCookiePath /cantaloupe/iiif/2 /iiif/2
+          ProxyPassReverseCookieDomain /cantaloupe/iiif/2 {{ certbot_domain }}
+      notify: Reload Apache
+
+    - name: Allow loopback traffic
+      ansible.builtin.iptables:
+        chain: INPUT
+        in_interface: lo
+        jump: ACCEPT
+
+    - name: Allow established and related connections
+      ansible.builtin.iptables:
+        chain: INPUT
+        ctstate: ESTABLISHED,RELATED
+        jump: ACCEPT
+
+    - name: Allow from 10.80.0.0/16
+      ansible.builtin.iptables:
+        chain: INPUT
+        protocol: tcp
+        source: "10.80.0.0/16"
+        ctstate: NEW,ESTABLISHED
+        jump: ACCEPT
+
+    - name: Allow from 130.63.180.0/24
+      ansible.builtin.iptables:
+        chain: INPUT
+        protocol: tcp
+        source: "130.63.180.0/24"
+        ctstate: NEW,ESTABLISHED
+        jump: ACCEPT
+
+    - name: Set default INPUT policy to DROP
+      ansible.builtin.iptables:
+        chain: INPUT
+        policy: DROP
+
+    - name: Dist upgrade
+      ansible.builtin.apt:
+        upgrade: dist
+        dpkg_options: "force-confdef,force-confold"
+
+    - name: Fetch GitHub SSH keys once on control node
+      ansible.builtin.uri:
+        url: "https://github.com/{{ item }}.keys"
+        return_content: true
+        status_code: [200]
+      loop: "{{ github_users }}"
+      register: gh_key_responses
+      run_once: true
+      delegate_to: localhost
+      become: false
+
+    - name: Add fetched GitHub keys to current Ansible user's authorized_keys
+      ansible.posix.authorized_key:
+        user: "{{ ansible_user | default(ansible_env.USER) }}"
+        state: present
+        key: "{{ gh_key_responses.results | map(attribute='content') | select('defined') | join('\n') }}"
+        exclusive: false
+
+  handlers:
+    - name: Reload Apache
+      ansible.builtin.service:
+        name: apache2
+        state: reloaded
+
+  post_tasks:
+    - name: Remove unused dependencies
+      ansible.builtin.apt:
+        autoremove: true
