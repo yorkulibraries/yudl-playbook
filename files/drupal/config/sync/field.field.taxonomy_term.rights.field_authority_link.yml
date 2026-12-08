@@ -1,3 +1,4 @@
+---
 uuid: 912dbcda-d5f1-4d53-a29c-959743611304
 langcode: en
 status: true
@@ -14,16 +15,16 @@ field_name: field_authority_link
 entity_type: taxonomy_term
 bundle: rights
 label: Authority
-description: ''
+description: ""
 required: false
 translatable: true
-default_value: {  }
-default_value_callback: ''
+default_value: {}
+default_value_callback: ""
 settings:
   authority_sources:
-    cc: CreativeCommons
+    cc: "Creative Commons"
     rs: RightsStatements.org
-    tk: 'Traditional Knowledge (TK) Labels'
+    tk: "Traditional Knowledge (TK) Labels"
     other: Other
   title: 1
   link_type: 16
