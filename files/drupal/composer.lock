@@ -15216,12 +15216,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/yorkulibraries/yudl_drupal_theme.git",
-                "reference": "3e8a5bdd8fe50dcfae2aa46a0d242b8d5c19dbd7"
+                "reference": "9ea09a8668827cc64a8189ce2c1ed5f80942376b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/yorkulibraries/yudl_drupal_theme/zipball/3e8a5bdd8fe50dcfae2aa46a0d242b8d5c19dbd7",
-                "reference": "3e8a5bdd8fe50dcfae2aa46a0d242b8d5c19dbd7",
+                "url": "https://api.github.com/repos/yorkulibraries/yudl_drupal_theme/zipball/9ea09a8668827cc64a8189ce2c1ed5f80942376b",
+                "reference": "9ea09a8668827cc64a8189ce2c1ed5f80942376b",
                 "shasum": ""
             },
             "require": {
@@ -15239,7 +15239,7 @@
                 "issues": "https://github.com/yorkulibraries/yudl_drupal_theme/issues",
                 "source": "https://github.com/yorkulibraries/yudl_drupal_theme/tree/main"
             },
-            "time": "2026-12-08T15:32:49+00:00"
+            "time": "2026-12-08T16:50:07+00:00"
         },
         {
             "name": "yorkulibraries/yudl_customizations",
