@@ -290,6 +290,25 @@ class ClassificationTests(unittest.TestCase):
         self.assertTrue(actionable[0]["security_update"])
 
 
+class ModuleSubjectTests(unittest.TestCase):
+    def test_subject_includes_target_version(self):
+        subject = drupal_update_redmine.build_module_subject(update_item(security=False))
+        self.assertEqual(subject, "Update Webform to 1.0.1")
+
+    def test_security_subject_includes_target_version(self):
+        subject = drupal_update_redmine.build_module_subject(update_item())
+        self.assertEqual(subject, "Update Webform to 1.0.1 (security update)")
+
+    def test_newer_release_gets_a_different_subject(self):
+        older = update_item()
+        newer = update_item()
+        newer["recommended"] = "1.0.2"
+        self.assertNotEqual(
+            drupal_update_redmine.build_module_subject(older),
+            drupal_update_redmine.build_module_subject(newer),
+        )
+
+
 class ModuleDescriptionTests(unittest.TestCase):
     def test_core_description_has_single_drupal_core_line(self):
         item = update_item(name="drupal", security=False)
