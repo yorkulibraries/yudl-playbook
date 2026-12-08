@@ -4,6 +4,7 @@
   become: true
 
   vars:
+    certbot_domain: "{{ hostvars[groups['webserver'][0]].ansible_host }}"
     github_users:
       - amtuannguyen
       - ruebot
@@ -17,6 +18,76 @@
           - qemu-guest-agent
           - net-tools
           - netfilter-persistent
+          - python3-certbot-apache
+
+    - name: Enable required Apache modules
+      community.general.apache2_module:
+        name: "{{ item }}"
+        state: present
+      loop:
+        - ssl
+        - headers
+        - proxy
+        - proxy_http
+      notify: Reload Apache
+
+    - name: Check if SSL certificate already exists
+      ansible.builtin.stat:
+        path: "/etc/letsencrypt/live/{{ certbot_domain }}/fullchain.pem"
+      register: cert_file
+
+    - name: Open port 80, obtain certificate, and close port 80
+      when: not cert_file.stat.exists
+      block:
+        - name: Open TCP port 80 via iptables
+          ansible.builtin.iptables:
+            chain: INPUT
+            protocol: tcp
+            destination_port: "80"
+            jump: ACCEPT
+            state: present
+
+        - name: Run Certbot for Apache
+          ansible.builtin.command:
+            cmd: "certbot --apache -d {{ certbot_domain }} --non-interactive --agree-tos -m lcshelp@yorku.ca"
+            creates: "/etc/letsencrypt/live/{{ certbot_domain }}/fullchain.pem"
+
+      always:
+        - name: Close TCP port 80 via iptables
+          ansible.builtin.iptables:
+            chain: INPUT
+            protocol: tcp
+            destination_port: "80"
+            jump: ACCEPT
+            state: absent
+
+    - name: Insert Cantaloupe IIIF proxy and header block into {{ certbot_domain }}-le-ssl.conf
+      ansible.builtin.blockinfile:
+        path: /etc/apache2/sites-available/{{ certbot_domain }}-le-ssl.conf
+        marker: "# {mark} ANSIBLE MANAGED BLOCK - CANTALOUPE IIIF"
+        insertbefore: "^\\s*</VirtualHost>"
+        block: |
+          RequestHeader set X-Forwarded-Proto HTTPS
+          RequestHeader set X-Forwarded-Port 443
+          RequestHeader set X-Forwarded-Path /
+
+          ProxyRequests Off
+
+          <Proxy *>
+            Order deny,allow
+            Allow from all
+          </Proxy>
+
+          AllowEncodedSlashes NoDecode
+          ProxyPreserveHost On
+
+          ProxyPass /cantaloupe/iiif/2 http://{{ certbot_domain }}:8080/cantaloupe/iiif/2 nocanon
+          ProxyPassReverse /cantaloupe/iiif/2 http://{{ certbot_domain }}:8080/cantaloupe/iiif/2
+          ProxyPass /iiif/2 http://{{ certbot_domain }}:8080/cantaloupe/iiif/2 nocanon
+          ProxyPassReverse /iiif/2 http://{{ certbot_domain }}:8080/cantaloupe/iiif/2
+          ProxyPassReverseCookiePath /cantaloupe/iiif/2 /iiif/2
+          ProxyPassReverseCookieDomain /cantaloupe/iiif/2 {{ certbot_domain }}
+      notify: Reload Apache
 
     - name: Allow loopback traffic
       ansible.builtin.iptables:
@@ -73,6 +144,12 @@
         state: present
         key: "{{ gh_key_responses.results | map(attribute='content') | select('defined') | join('\n') }}"
         exclusive: false
+
+  handlers:
+    - name: Reload Apache
+      ansible.builtin.service:
+        name: apache2
+        state: reloaded
 
   post_tasks:
     - name: Remove unused dependencies
