@@ -1,0 +1,8 @@
+uuid: 403f475a-5440-4c27-a5ef-0c038728d288
+langcode: en
+status: true
+dependencies: {  }
+id: metadata-policies
+label: 'Metadata policies'
+description: 'The metadata guide: policies and how-tos'
+locked: false

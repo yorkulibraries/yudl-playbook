@@ -1,0 +1,29 @@
+uuid: f4f1eee9-0de3-4eff-94f9-3027f31a68a7
+langcode: en
+status: true
+dependencies:
+  config:
+    - system.menu.metadata-fields
+  module:
+    - system
+  theme:
+    - york_drupal_theme
+id: york_drupal_theme_metadata_fields
+theme: york_drupal_theme
+region: sidebar_first
+weight: 1
+provider: null
+plugin: 'system_menu_block:metadata-fields'
+settings:
+  id: 'system_menu_block:metadata-fields'
+  label: 'Metadata fields'
+  label_display: visible
+  provider: system
+  level: 1
+  depth: 1
+  expand_all_items: false
+visibility:
+  request_path:
+    id: request_path
+    negate: false
+    pages: "/about/metadata\r\n/about/metadata/*"

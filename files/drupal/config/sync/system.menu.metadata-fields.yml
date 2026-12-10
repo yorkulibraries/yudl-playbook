@@ -1,0 +1,8 @@
+uuid: 9959ac0f-1355-4a79-ae25-ffe28650d8a0
+langcode: en
+status: true
+dependencies: {  }
+id: metadata-fields
+label: 'Metadata fields'
+description: 'The metadata guide: one page per field'
+locked: false

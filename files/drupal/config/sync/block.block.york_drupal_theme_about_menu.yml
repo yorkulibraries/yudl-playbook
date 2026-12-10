@@ -1,0 +1,29 @@
+uuid: 01289597-3c2d-4369-a7de-3dbf90d0ab9a
+langcode: en
+status: true
+dependencies:
+  config:
+    - system.menu.about
+  module:
+    - system
+  theme:
+    - york_drupal_theme
+id: york_drupal_theme_about_menu
+theme: york_drupal_theme
+region: sidebar_first
+weight: 0
+provider: null
+plugin: 'system_menu_block:about'
+settings:
+  id: 'system_menu_block:about'
+  label: 'About'
+  label_display: visible
+  provider: system
+  level: 1
+  depth: 1
+  expand_all_items: false
+visibility:
+  request_path:
+    id: request_path
+    negate: false
+    pages: "/about\r\n/about/*\r\n/terms-of-use"

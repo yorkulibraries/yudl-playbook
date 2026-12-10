@@ -1,0 +1,29 @@
+uuid: 0d087e90-be97-4628-a06f-89917ee6e3d6
+langcode: en
+status: true
+dependencies:
+  config:
+    - system.menu.metadata-policies
+  module:
+    - system
+  theme:
+    - york_drupal_theme
+id: york_drupal_theme_metadata_policies
+theme: york_drupal_theme
+region: sidebar_first
+weight: 2
+provider: null
+plugin: 'system_menu_block:metadata-policies'
+settings:
+  id: 'system_menu_block:metadata-policies'
+  label: 'Metadata policies'
+  label_display: visible
+  provider: system
+  level: 1
+  depth: 1
+  expand_all_items: false
+visibility:
+  request_path:
+    id: request_path
+    negate: false
+    pages: "/about/metadata\r\n/about/metadata/*"

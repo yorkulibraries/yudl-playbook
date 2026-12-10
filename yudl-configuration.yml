@@ -840,14 +840,15 @@
 
     # york_drupal_theme renders the front page from page--node--1.html.twig and links
     # featured collections by production node IDs, so the front page must be node 1 and
-    # collections must land on production's IDs (yudl_groups' node is 1, Workbench
-    # creates 2-142). TODO: switch the theme to page--front.html.twig with alias links
+    # collections must land on production's IDs (yudl_groups' front page is node 1,
+    # Workbench creates 2-142, and yudl_default_content's pages come after them).
+    # TODO: switch the theme to page--front.html.twig with alias links
     # and the /node/1 search blocks to <front>, then this ordering no longer matters.
     - name: Set YUDL front page
       command: "{{ drush_path }} --root {{ drupal_core_path }} -y cset system.site page.front /node/1"
       when: (system_site_front_page.stdout | trim) != '/node/1'
 
-    # Main menu: Home, Collections, Map, Types, Locations, Subjects, Creators.
+    # Main menu: Home, Collections, Map, Types, Locations, Subjects, Creators, About.
     # Collections (weight 1) and Types (weight 3) come from views. Home comes from
     # the standard profile on production but not with the minimal profile used by
     # config installs, so check the whole menu tree, not just menu_link_content.
@@ -869,6 +870,7 @@
         - { title: Locations, uri: "internal:/explore/locations/a", weight: 4 }
         - { title: Subjects, uri: "internal:/explore/subjects/a", weight: 5 }
         - { title: Creators, uri: "internal:/explore/creators/a", weight: 6 }
+        - { title: About, uri: "internal:/about", weight: 7 }
       when: item.title not in (main_menu_titles.stdout | from_json)
 
     # Older islandora_fits releases shipped this field; current ones don't, so

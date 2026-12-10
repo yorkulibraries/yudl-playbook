@@ -1,0 +1,8 @@
+uuid: 1035b6fc-4885-494d-8b8c-430a81072936
+langcode: en
+status: true
+dependencies: {  }
+id: about
+label: About
+description: 'The About pages: site information, policies and APIs. The metadata guide has its own menus.'
+locked: false
